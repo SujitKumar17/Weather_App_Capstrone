@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weather Backend Demo</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:900px;margin:auto;padding:16px;background:#eef3fb}
+input,button{padding:8px;margin:3px;font-size:1rem} .card{background:#fff;border-radius:10px;padding:12px;margin:10px 0;box-shadow:0 1px 6px #0002}
+.err{color:#991b1b;background:#fee2e2;padding:8px;border-radius:6px} table{border-collapse:collapse;width:100%} td,th{border-bottom:1px solid #ddd;padding:4px;text-align:left}
+iframe{width:100%;height:250px;border:0}
+</style></head><body>
+<h1>Weather Backend Demo</h1>
+<div class="card"><h3>Create record</h3>
+<input id="loc" placeholder="Location (city, zip, landmark, lat,lon)">
+<input id="s" type="date"> <input id="e" type="date"> <input id="n" placeholder="Notes">
+<button onclick="create()">Save</button><div id="msg"></div></div>
+<div class="card"><h3>Exports</h3>
+<a href="/api/export.json">JSON</a> · <a href="/api/export.csv">CSV</a> · <a href="/api/export.xml">XML</a> · <a href="/api/export.md">Markdown</a> · <a href="/api/export.pdf">PDF</a></div>
+<div id="list"></div>
+<footer><p><b>Built by YOUR NAME</b></p><p>PM Accelerator: paste the company description from their LinkedIn page here.</p></footer>
+<script>
+const $=id=>document.getElementById(id);
+async function api(url,opt){const r=await fetch(url,opt);if(r.status===204)return;const j=await r.json();if(!r.ok)throw new Error(j.error);return j}
+function show(e){$('msg').innerHTML=e?`<p class="err">${e.message}</p>`:''}
+async function create(){try{show();await api('/api/searches',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:$('loc').value,start_date:$('s').value,end_date:$('e').value,notes:$('n').value})});load()}catch(e){show(e)}}
+async function del(id){await api('/api/searches/'+id,{method:'DELETE'});load()}
+async function edit(id){const notes=prompt('New notes (blank = keep):');const loc=prompt('New location (blank = keep):');const s=prompt('New start YYYY-MM-DD (blank = keep):');const e=prompt('New end YYYY-MM-DD (blank = keep):');
+ const b={};if(notes)b.notes=notes;if(loc)b.location=loc;if(s)b.start_date=s;if(e)b.end_date=e;
+ try{await api('/api/searches/'+id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});load()}catch(x){alert(x.message)}}
+async function load(){const d=await api('/api/searches');$('list').innerHTML=d.map(r=>`<div class="card"><b>#${r.id} ${r.location_name}</b> (${r.start_date} → ${r.end_date}) <i>${r.notes||''}</i>
+<button onclick="edit(${r.id})">Edit</button><button onclick="del(${r.id})">Delete</button>
+<a target=_blank href="https://www.youtube.com/results?search_query=${encodeURIComponent(r.location_name+' travel')}">YouTube</a>
+<iframe loading="lazy" src="https://maps.google.com/maps?q=${r.latitude},${r.longitude}&z=10&output=embed"></iframe>
+<table><tr><th>Date</th><th>Max°C</th><th>Min°C</th><th>Precip mm</th></tr>${r.days.map(x=>`<tr><td>${x.date}</td><td>${x.temp_max}</td><td>${x.temp_min}</td><td>${x.precipitation}</td></tr>`).join('')}</table></div>`).join('')}
+load();
+</script></body></html>
