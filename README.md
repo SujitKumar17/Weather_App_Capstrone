@@ -23,4 +23,4 @@ npm test           # offline validation tests
 | Live weather | `GET /api/current?location=...` (current + 5-day) |
 | Errors | JSON `{error}` with 400 / 404 / 502 status codes |
 
-Edit "YOUR NAME" and the PM Accelerator description in `public/index.html`.
+Sujit Kumar the PM Accelerator description in `public/index.html`.
